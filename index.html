@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>C:\CANDA</title>
+
+<style>
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#008080;
+font-family:Tahoma;
+overflow:hidden;
+
+background-image:
+linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+background-size:4px 4px;
+animation:gridShift 4s linear infinite;
+}
+
+@keyframes gridShift{
+0%{background-position:0 0}
+100%{background-position:4px 4px}
+}
+
+.window{
+width:520px;
+background:#c0c0c0;
+border:2px solid white;
+border-right-color:#404040;
+border-bottom-color:#404040;
+}
+
+.titlebar{
+background:linear-gradient(to right,#000080,#1084d0);
+color:white;
+padding:5px;
+text-align:center;
+font-weight:bold;
+}
+
+.pathbar{
+background:#e0e0e0;
+padding:4px;
+text-align:center;
+font-size:12px;
+}
+
+.files{
+display:flex;
+justify-content:center;
+gap:60px;
+padding:40px;
+flex-wrap:wrap;
+}
+
+.file{
+text-align:center;
+cursor:pointer;
+}
+
+.folder{
+width:42px;
+height:28px;
+background:#ffd54d;
+border:2px solid #a88600;
+border-bottom:4px solid #a88600;
+margin:auto;
+}
+
+.dialog{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:#c0c0c0;
+padding:20px;
+border:2px solid white;
+border-right-color:#404040;
+border-bottom-color:#404040;
+display:none;
+text-align:center;
+z-index:10;
+}
+
+.progressBox{
+width:240px;
+height:18px;
+border:2px solid black;
+margin:12px auto;
+}
+
+.progressFill{
+height:100%;
+width:0%;
+background:black;
+}
+
+.glitch{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:white;
+animation:flash .08s infinite;
+z-index:999;
+pointer-events:none;
+}
+
+@keyframes flash{
+0%{opacity:0}
+50%{opacity:.85}
+100%{opacity:0}
+}
+
+.screenShake{
+animation:shake .15s infinite;
+}
+
+@keyframes shake{
+0%{transform:translate(0px)}
+25%{transform:translate(3px,-2px)}
+50%{transform:translate(-3px,2px)}
+75%{transform:translate(2px,1px)}
+100%{transform:translate(0px)}
+}
+
+button{margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<div class="window" id="window">
+<div class="titlebar" id="titlebar">BOOT SEQUENCE MODIFIED</div>
+<div class="pathbar">C:\CANDA</div>
+<div class="files" id="files"></div>
+</div>
+
+<div class="dialog" id="dialog"></div>
+
+<audio id="click" src="https://actions.google.com/sounds/v1/ui/click.ogg"></audio>
+<audio id="type" src="https://actions.google.com/sounds/v1/keyboard/keyboard_typing_fast.ogg"></audio>
+<audio id="ok" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+<audio id="bad" src="https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg"></audio>
+<audio id="glitch" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+<audio id="delete" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+<audio id="tick" src="https://actions.google.com/sounds/v1/impacts/wood_medium_impact.ogg"></audio>
+<audio id="typeSoft" src="https://actions.google.com/sounds/v1/keyboard/keyboard_typing_fast.ogg"></audio></audio>
+
+<script>
+
+const files=document.getElementById("files");
+const dialog=document.getElementById("dialog");
+const title=document.getElementById("titlebar");
+const windowUI=document.getElementById("window");
+
+let socialism=false;
+let chaosLevel=0; // increases after each glitch phase
+let communism=false;
+
+window.addEventListener("mousedown",()=>play("click"));
+
+function play(id){
+let a=document.getElementById(id);
+if(!a) return;
+a.currentTime=0;
+a.play();
+}
+
+function root(){
+files.innerHTML=`
+<div class="file" onclick="deletePrompt('socialism',this)">
+<div class="folder"></div>
+socialism.sys
+</div>
+
+<div class="file" onclick="deletePrompt('communism',this)">
+<div class="folder"></div>
+communism.sys
+</div>
+
+<div class="file" onclick="capitalismGate()">
+<div class="folder"></div>
+capitalism.sys
+</div>`;
+}
+
+window.addEventListener("DOMContentLoaded",()=>{
+root();
+setTimeout(()=>title.innerText="USER SIGNATURE DETECTED",900);
+setTimeout(()=>title.innerText="C:\CANDA",1800);
+});
+
+function show(msg){dialog.innerHTML=msg;dialog.style.display="block";}
+function close(){dialog.style.display="none";}
+
+function deletePrompt(name,el){
+play("click");
+show(`DELETE ${name}.sys ?<br><button onclick="confirmDelete('${name}')">DELETE</button>`);
+window.target=el;
+}
+
+function confirmDelete(name){
+play("delete");
+close();
+progressSequence([
+`DELETING ${name}.sys...`,
+"REMOVING DIRECTORY ENTRY...",
+"CLEARING INDEX POINTER...",
+"FINALIZING REMOVAL..."
+],()=>{
+target.remove();
+if(name=="socialism")socialism=true;
+if(name=="communism")communism=true;
+});
+}
+
+function capitalismGate(){
+if(!socialism||!communism){alert("REMOVE OTHER FILES FIRST");return;}
+show(`ENTER PASSWORD<br><input id=pw><br><button onclick="capCheck()">OK</button>`);
+}
+
+function capCheck(){
+let val=pw.value;
+close();
+
+if(val!="capitalism1988"){
+play("bad");
+alert("ACCESS DENIED");
+return;
+}
+
+play("ok");
+progressSequence([
+"ROOT AUTHORITY VERIFIED...",
+"DELETE ENABLED...",
+"REMOVING SYSTEM LOCK...",
+"FINALIZING REQUEST..."
+],()=>strongGlitch(observer));
+}
+
+function observer(){
+files.innerHTML=`<div class="file" onclick="openObserver()"><div class="folder"></div>observer.sys</div>`;
+}
+
+function openObserver(){
+show("");
+
+// observer log now subtly foreshadows root.authority
+let secondPass=localStorage.getItem("observer_return")==="true";
+
+let text;
+
+if(secondPass){
+text="ACCESS LOG ACTIVE...<br>SESSION FOUND...<br>TRACKING ENABLED...<br>ROOT AUTHORITY INDEXED...<br>WATCHER PRIVILEGES ACTIVE...<br><br>UNAUTHORIZED RESET DETECTED...<br>TRACE PERSISTING...<br>OBSERVER NEVER DISCONNECTED...";
+}else{
+text="ACCESS LOG ACTIVE...<br>SESSION FOUND...<br>TRACKING ENABLED...<br>ROOT AUTHORITY INDEXED...<br>WATCHER PRIVILEGES ACTIVE...";
+}
+
+let i=0;
+
+function type(){
+if(i<text.length){
+dialog.innerHTML+=text[i++];
+play("type");
+setTimeout(type,20);
+}else setTimeout(()=>strongGlitch(afterObserver),900);
+}
+
+type();
+}
+
+function afterObserver(){
+close();
+files.innerHTML=`<div class="file" onclick="openCapitalism()"><div class="folder"></div>capitalism.sys</div>`;
+title.innerText="ARCHIVE NODE ACTIVE";
+}
+
+function openCapitalism(){
+files.innerHTML=`
+<div class="file" onclick="openHistory()"><div class="folder"></div>capitalism.history</div>
+<div class="file" onclick="openCode()"><div class="folder"></div>capitalism.code</div>`;
+}
+
+function openHistory(){
+show(`ENTER PASSWORD<br><input id=pw2><br><button onclick="histCheck()">OK</button>`);
+}
+
+function histCheck(){
+let val=pw2.value;
+close();
+
+if(val=="economic8") alert("HISTORY FILE CORRUPTED");
+else alert("ACCESS DENIED");
+}
+
+let persistentGlitchOverlay=null;
+
+function openCode(){
+
+// open fake code editor instead of immediate crash
+files.innerHTML=`
+<div style="width:100%;text-align:center;">
+<div style="font-weight:bold;margin-bottom:10px;">capitalism.code</div>
+<textarea id="codeBox" style="width:90%;height:160px;font-family:monospace;resize:none;"></textarea>
+<br>
+<button onclick="executeCode()">EXECUTE</button>
+</div>`;
+
+let forcedText="delete root.authority";
+
+let fillerLines=[
+"mount /sector/archive",
+"verify memory.block",
+"trace observer.node",
+"scan privilege.layer",
+"resolve stack.pointer",
+"commit shadow.index",
+"inspect kernel.route"
+];
+
+let flickerCommands=[
+"access observer.node",
+"override kernel.stack",
+"grant root.external",
+"delete root.authority"
+];
+
+let box=document.getElementById("codeBox");
+let index=0;
+let flickerIndex=0;
+
+// preload editor with scrolling believable system code
+let preloadIndex=0;
+let preload=setInterval(()=>{
+if(preloadIndex<fillerLines.length){
+box.value+=fillerLines[preloadIndex++] + "\n";
+}else{
+clearInterval(preload);
+}
+},120);
+
+// override typing completely
+box.addEventListener("keydown",(e)=>{
+ e.preventDefault();
+
+ // occasionally flicker fake alternate commands
+ if(index%4===0 && flickerIndex<flickerCommands.length-1){
+ box.value=flickerCommands[flickerIndex++] + "\n";
+ setTimeout(()=>{box.value="";},90);
+ return;
+ }
+
+ // slowly force final command character-by-character
+ if(index<forcedText.length){
+ box.value+=forcedText[index++];
+ play("type");
+ }
+});
+}
+
+function executeCode(){
+
+startPersistentCrashGlitch();
+
+let i=0;
+let spam=setInterval(()=>{
+alert("SYSTEM ERROR");
+i++;
+
+if(i>6){
+clearInterval(spam);
+resetPrompt();
+}
+
+},180);
+}
+
+function resetPrompt(){
+show("CRITICAL FAILURE DETECTED<br><button onclick=\"reset()\">RESET</button>");
+}
+
+function reset(){
+
+// mark hidden second observer message for next session
+localStorage.setItem("observer_return","true");
+if(persistentGlitchOverlay){
+persistentGlitchOverlay.remove();
+persistentGlitchOverlay=null;
+}
+
+windowUI.classList.remove("screenShake");
+location.reload();
+}
+
+function progressSequence(lines,done){
+play("tick");
+show(`<div id=msg></div><div class=progressBox><div id=bar class=progressFill></div></div>`);
+
+let i=0,p=0;
+let msg=document.getElementById("msg");
+let bar=document.getElementById("bar");
+
+function typeLine(line){
+msg.innerHTML="";
+let x=0;
+function t(){
+if(x<line.length){
+msg.innerHTML+=line[x++];
+play("type");
+setTimeout(t,14);
+}}
+
+t();
+}
+
+typeLine(lines[i]);
+
+let loop=setInterval(()=>{
+p+=5;
+bar.style.width=p+"%";
+play("tick");
+
+if(p==25||p==50||p==75){i++;typeLine(lines[i]);}
+
+if(p>=100){
+clearInterval(loop);
+close();
+done();
+}
+
+},60);
+}
+
+function strongGlitch(next){
+chaosLevel++;
+play("glitch");
+
+// escalate chaos visually as story progresses
+if(chaosLevel===1){
+document.body.style.backgroundSize="3px 3px";
+}
+
+if(chaosLevel===2){
+document.body.style.filter="contrast(1.2) brightness(0.95)";
+}
+
+if(chaosLevel===3){
+document.body.style.transform="scale(1.01)";
+}
+
+if(chaosLevel>=4){
+document.body.style.animation="gridShift 1s linear infinite";
+}
+
+play("glitch");
+let g=document.createElement("div");
+g.className="glitch";
+document.body.appendChild(g);
+windowUI.classList.add("screenShake");
+
+let flicker=setInterval(()=>{
+title.innerText="DIRECTORY REALLOCATING...";
+setTimeout(()=>title.innerText="C:\CANDA",120);
+},150);
+
+setTimeout(()=>{
+clearInterval(flicker);
+windowUI.classList.remove("screenShake");
+g.remove();
+next();
+},900);
+}
+
+function startPersistentCrashGlitch(){
+play("glitch");
+if(persistentGlitchOverlay) return;
+
+persistentGlitchOverlay=document.createElement("div");
+persistentGlitchOverlay.className="glitch";
+document.body.appendChild(persistentGlitchOverlay);
+
+windowUI.classList.add("screenShake");
+
+setInterval(()=>{
+if(!persistentGlitchOverlay) return;
+
+let states=[
+"SESSION CORRUPTED",
+"STACK OVERFLOW",
+"KERNEL DESYNC",
+"MEMORY VIOLATION",
+"CRITICAL FAILURE"
+];
+
+let pick=states[Math.floor(Math.random()*states.length)];
+
+title.innerText=pick;
+
+},120);
+}
+
+</script>
+
+</body>
+</html>
